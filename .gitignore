@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Runtime user data & uploads (never commit personal files)
+data/
+*.log
+
+# Build outputs & staging
+dist/
+.build-tools/
+desktop/build-out/
+desktop/staging/
+
+# Android build & local SDK config
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+
+# Signing secrets (keep locally only; template is keystore.properties.example)
+*.keystore
+*.jks
+keystore.properties
+
+# OS files
+.DS_Store
+Thumbs.db

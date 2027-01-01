@@ -1,0 +1,47 @@
+apply plugin: 'com.android.application'
+
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+android {
+    namespace 'com.linkdesk.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.linkdesk.app"
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            def storeFileProp = keystoreProps['storeFile'] ?: System.getenv('KEYSTORE_FILE') ?: 'keystore/linkdesk.keystore'
+            storeFile file(storeFileProp)
+            storePassword keystoreProps['storePassword'] ?: System.getenv('KEYSTORE_PASSWORD')
+            keyAlias keystoreProps['keyAlias'] ?: System.getenv('KEY_ALIAS') ?: 'linkdesk'
+            keyPassword keystoreProps['keyPassword'] ?: System.getenv('KEY_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            // 若已配置 keystore.properties 或环境变量则使用正式签名，否则先用 debug 签名便于本地直接构建
+            def hasSigning = keystoreProps['storePassword'] != null || System.getenv('KEYSTORE_PASSWORD') != null
+            if (hasSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

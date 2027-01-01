@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="闪传" />
+  <title>闪传 LinkDesk · 局域网办公互传</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/css/style.css?v=6" />
+</head>
+<body>
+  <!-- 移动端遮罩（侧边栏 / 抽屉打开时） -->
+  <div class="scrim" id="globalScrim" hidden></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- 左侧导航与连接栏 -->
+    <aside class="sidebar" id="sidebar" aria-label="导航与连接">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L4.5 13.5H11L10 22L19.5 10H13L13 2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">闪传 <span class="brand-en">LinkDesk</span></div>
+          <div class="brand-sub">电脑 · 手机 局域网极速互传</div>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarCloseBtn" title="关闭侧栏" aria-label="关闭侧栏">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 连接二维码卡片 -->
+      <section class="conn-card">
+        <div class="conn-card-main">
+          <button class="qr-thumb-btn" id="qrThumbBtn" title="点击放大二维码，方便手机扫描">
+            <img id="qrThumbImg" alt="手机连接二维码" />
+            <span class="qr-zoom-hint">放大</span>
+          </button>
+          <div class="conn-card-info">
+            <div class="conn-card-title">手机扫码即连</div>
+            <div class="conn-card-desc">同一 Wi-Fi 下免装 App，扫码秒开</div>
+            <div class="conn-card-tip">或手动输入下方地址 ↓</div>
+          </div>
+        </div>
+        <button class="url-chip url-chip-full" id="primaryUrlChip" title="点击复制完整连接地址">
+          <span id="primaryUrlText">获取中...</span>
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        </button>
+        <div class="conn-alt-wrap" id="connAltWrap" hidden>
+          <label for="connUrlSelect">切换局域网网卡：</label>
+          <select id="connUrlSelect"></select>
+        </div>
+        <button class="btn btn-soft btn-block mt-8" id="showQrBtn" data-tip="连接二维码与更多设备">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-3z"/></svg>
+          连接二维码 · 连接更多设备
+        </button>
+      </section>
+
+      <!-- 移动端抽屉精简入口（替代手机上的大二维码卡，避免抽屉过高拥挤） -->
+      <button class="mobile-devices-entry" id="mobileDevicesEntry">
+        <span class="mde-icon" data-icon="phone"></span>
+        <span class="mde-text">
+          <strong>连接二维码与在线设备</strong>
+          <small>当前 <span id="mdeOnlineCount">1</span> 台设备在线 · 支持多台设备同时连接</small>
+        </span>
+        <svg viewBox="0 0 24 24" class="mde-arrow"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+      <!-- 分类导航 -->
+      <nav class="nav-section" aria-label="消息分类">
+        <div class="section-label">分类筛选</div>
+        <ul class="nav-list" id="filterList">
+          <li><button class="nav-item active" data-filter="all" data-tip="全部消息"><span class="nav-ico ico-blue" data-icon="inbox"></span><span class="nav-text">全部消息</span><span class="nav-count" data-count="all">0</span></button></li>
+          <li><button class="nav-item" data-filter="text" data-tip="简短消息"><span class="nav-ico ico-slate" data-icon="message"></span><span class="nav-text">简短消息</span><span class="nav-count" data-count="text">0</span></button></li>
+          <li><button class="nav-item" data-filter="image" data-tip="图片"><span class="nav-ico ico-violet" data-icon="image"></span><span class="nav-text">图片</span><span class="nav-count" data-count="image">0</span></button></li>
+          <li><button class="nav-item" data-filter="doc" data-tip="办公文档"><span class="nav-ico ico-orange" data-icon="file-text"></span><span class="nav-text">办公文档</span><span class="nav-count" data-count="doc">0</span></button></li>
+          <li><button class="nav-item" data-filter="media" data-tip="音视频"><span class="nav-ico ico-teal" data-icon="play-circle"></span><span class="nav-text">音视频</span><span class="nav-count" data-count="media">0</span></button></li>
+          <li><button class="nav-item" data-filter="archive" data-tip="压缩包"><span class="nav-ico ico-amber" data-icon="archive"></span><span class="nav-text">压缩包</span><span class="nav-count" data-count="archive">0</span></button></li>
+        </ul>
+      </nav>
+
+      <!-- 在线设备 -->
+      <section class="devices-section">
+        <div class="section-label row-between">
+          <span>在线设备（可多台同连）</span>
+          <span class="badge-online"><i class="dot dot-green"></i><span id="onlineCount">0</span></span>
+        </div>
+        <ul class="device-list" id="deviceList"></ul>
+        <button class="devices-manage-link" id="manageDevicesBtn">查看二维码 / 管理在线设备 →</button>
+      </section>
+
+      <!-- 存储与设置 -->
+      <div class="sidebar-footer">
+        <div class="storage-box">
+          <div class="storage-row">
+            <span id="storageSummary">0 个文件 · 0 B</span>
+            <button class="link-btn" id="openStorageSettingsBtn" title="更改文件保存目录">设置</button>
+          </div>
+          <div class="storage-bar"><div class="storage-bar-fill" id="storageBarFill"></div></div>
+          <div class="storage-sub" id="storageFreeText">正在读取磁盘状态…</div>
+        </div>
+        <div class="footer-actions">
+          <button class="btn btn-ghost btn-sm flex-1" id="openFolderBtn" data-tip="打开保存文件夹" title="在本机打开文件保存文件夹">
+            <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+            打开文件夹
+          </button>
+          <button class="btn btn-ghost btn-sm" id="clearAllBtn" data-tip="清空互传记录" title="清空互传记录">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中间主区域 -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" title="收起/展开侧栏 (Ctrl+B)" aria-label="切换侧栏">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>
+          </button>
+          <div class="page-title-wrap">
+            <h1 class="page-title" id="pageTitle">全部消息</h1>
+            <span class="page-subtitle" id="pageSubtitle">同一网络，即传即达</span>
+          </div>
+        </div>
+
+        <div class="topbar-search">
+          <svg viewBox="0 0 24 24" class="search-ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="searchInput" placeholder="搜索文件名或消息内容…" autocomplete="off" />
+          <button class="search-clear" id="searchClearBtn" hidden aria-label="清空搜索">
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button class="conn-status-pill" id="connStatusPill" title="实时同步状态（点击可重连）">
+            <i class="status-dot" id="connStatusDot"></i>
+            <span id="connStatusText">连接中</span>
+          </button>
+          <button class="btn btn-soft topbar-conn-btn" id="openConnCenterBtn" title="连接二维码与在线设备（支持多台设备同时连接）">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-3z"/></svg>
+            <span class="topbar-conn-label">连接设备</span>
+            <span class="topbar-conn-badge" id="topbarDeviceBadge">1</span>
+          </button>
+          <button class="icon-btn" id="batchModeBtn" title="批量选择文件/消息" aria-label="批量选择">
+            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" title="切换深色/浅色主题" aria-label="切换主题">
+            <svg viewBox="0 0 24 24" id="themeIcon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          </button>
+          <button class="icon-btn" id="helpBtn" title="使用技巧与快捷键" aria-label="使用帮助">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 0 1 5.4 1c0 2-2.6 2.5-2.6 4"/><circle cx="12" cy="17" r="0.5" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 批量选择操作条 -->
+      <div class="batch-bar" id="batchBar" hidden>
+        <label class="check-label">
+          <input type="checkbox" id="selectAllCheckbox" />
+          <span>全选当前筛选</span>
+        </label>
+        <span class="batch-selected-count" id="batchSelectedCount">已选 0 项</span>
+        <div class="batch-actions">
+          <button class="btn btn-sm btn-primary" id="batchDownloadBtn">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+            打包下载
+          </button>
+          <button class="btn btn-sm btn-danger-soft" id="batchDeleteBtn">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+            删除
+          </button>
+          <button class="btn btn-sm btn-ghost" id="batchCancelBtn">取消</button>
+        </div>
+      </div>
+
+      <!-- 消息时间线 -->
+      <div class="timeline-scroll" id="timelineScroll">
+        <div class="timeline-inner" id="timelineInner">
+          <div class="load-more-wrap" id="loadMoreWrap" hidden>
+            <button class="btn btn-soft btn-sm" id="loadMoreBtn">加载更早的记录</button>
+          </div>
+          <div class="message-list" id="messageList"></div>
+
+          <!-- 上传队列占位卡片容器（显示在消息流顶部/底部由逻辑控制） -->
+          <div class="uploading-list" id="uploadingList"></div>
+
+          <!-- 空状态 -->
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 200 140" fill="none">
+                <rect x="12" y="22" width="86" height="58" rx="10" class="art-monitor" />
+                <rect x="20" y="30" width="70" height="40" rx="5" class="art-screen" />
+                <path d="M43 88h24l4 12H39l4-12z" class="art-stand" />
+                <path d="M34 100h42" class="art-line" />
+                <rect x="132" y="38" width="42" height="76" rx="9" class="art-phone" />
+                <rect x="137" y="47" width="32" height="56" rx="4" class="art-screen" />
+                <circle cx="153" cy="108" r="2" class="art-dot" />
+                <path d="M104 58h22M118 50l8 8-8 8" class="art-arrow-1" />
+                <path d="M126 84h-22M112 76l-8 8 8 8" class="art-arrow-2" />
+                <circle cx="55" cy="48" r="8" class="art-bubble" />
+                <path d="M51 48h8M55 44v8" class="art-line" />
+              </svg>
+            </div>
+            <h2 class="empty-title" id="emptyTitle">开始高效互传</h2>
+            <p class="empty-desc" id="emptyDesc">将文件拖入页面任意位置，或直接 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴截图</p>
+            <div class="empty-tips">
+              <div class="empty-tip">
+                <span class="tip-icon tip-blue" data-icon="phone"></span>
+                <div><strong>手机扫码连接</strong><span>同一 Wi-Fi 下扫码即传</span></div>
+              </div>
+              <div class="empty-tip">
+                <span class="tip-icon tip-violet" data-icon="clipboard"></span>
+                <div><strong>截图秒传</strong><span>复制图片后 Ctrl+V 直接发送</span></div>
+              </div>
+              <div class="empty-tip">
+                <span class="tip-icon tip-teal" data-icon="folder"></span>
+                <div><strong>自动落盘</strong><span>文件自动存入本地指定目录</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 新消息悬浮提示 -->
+      <button class="new-msg-pill" id="newMsgPill" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        <span id="newMsgPillText">有新消息，点击查看</span>
+      </button>
+
+      <!-- 底部输入与发送区 -->
+      <div class="composer-wrap">
+        <form class="composer" id="composerForm" autocomplete="off">
+          <textarea id="composerInput" rows="1" placeholder="输入简短消息，Enter 发送（Shift+Enter 换行）；支持直接粘贴截图…" maxlength="10000"></textarea>
+          <div class="composer-bottom">
+            <div class="composer-tools">
+              <button type="button" class="composer-tool-btn" id="pickFilesBtn" title="选择任意文件上传">
+                <svg viewBox="0 0 24 24"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+                <span>文件</span>
+              </button>
+              <button type="button" class="composer-tool-btn" id="pickImagesBtn" title="选择图片或视频">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <span>图片</span>
+              </button>
+              <span class="composer-divider"></span>
+              <span class="composer-hint" id="composerHint">拖拽文件到窗口 · Ctrl+V 粘贴截图</span>
+            </div>
+            <div class="composer-send-group">
+              <span class="char-count" id="charCount" hidden>0/10000</span>
+              <button type="submit" class="btn btn-primary send-btn" id="sendTextBtn" disabled>
+                <span>发送</span>
+                <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              </button>
+            </div>
+          </div>
+        </form>
+        <input type="file" id="fileInput" multiple hidden />
+        <input type="file" id="imageInput" accept="image/*,video/*" multiple hidden />
+      </div>
+    </main>
+
+    <!-- 右侧预览面板（桌面宽屏内嵌，窄屏/移动端覆盖抽屉） -->
+    <aside class="preview-panel" id="previewPanel" aria-label="文件预览">
+      <div class="preview-resizer" id="previewResizer" title="拖拽调整预览栏宽度"></div>
+      <header class="preview-header">
+        <button class="icon-btn preview-back-btn" id="previewCloseBtn" title="关闭预览">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="preview-title-box">
+          <div class="preview-file-name" id="previewFileName">预览</div>
+          <div class="preview-file-meta" id="previewFileMeta"></div>
+        </div>
+        <button class="icon-btn" id="previewExpandBtn" title="全屏预览（Esc 退出）">
+          <svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+        </button>
+      </header>
+      <div class="preview-toolbar" id="previewToolbar"></div>
+      <div class="preview-body" id="previewBody">
+        <div class="preview-placeholder">
+          <div class="preview-placeholder-icon" data-icon="eye"></div>
+          <p>点击任意消息或文件<br/>即可在此快速预览</p>
+          <div class="preview-kbd-tips">
+            <div><kbd>Enter</kbd><span>发送消息</span></div>
+            <div><kbd>Ctrl</kbd>+<kbd>V</kbd><span>粘贴截图</span></div>
+            <div><kbd>Esc</kbd><span>关闭预览/弹窗</span></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 全屏灯箱（图片大图查看） -->
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lightbox-topbar">
+      <div class="lightbox-title" id="lightboxTitle"></div>
+      <div class="lightbox-tools">
+        <button class="icon-btn lb-btn" id="lbZoomOut" title="缩小"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6"/></svg></button>
+        <span class="lb-zoom-label" id="lbZoomLabel">100%</span>
+        <button class="icon-btn lb-btn" id="lbZoomIn" title="放大"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6M11 8v6"/></svg></button>
+        <button class="icon-btn lb-btn" id="lbRotate" title="顺时针旋转 90°"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button>
+        <button class="icon-btn lb-btn" id="lbFit" title="适应窗口"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M4 9h16"/></svg></button>
+        <button class="icon-btn lb-btn" id="lbSaveGalleryNative" title="保存到手机相册" hidden><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+        <button class="icon-btn lb-btn" id="lbShareNative" title="用其他应用打开或分享" hidden><svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg></button>
+        <a class="icon-btn lb-btn" id="lbDownload" download title="下载原图"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></a>
+        <button class="icon-btn lb-btn" id="lbClose" title="关闭 (Esc)"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" alt="大图预览" draggable="false" />
+    </div>
+    <button class="lightbox-nav lb-prev" id="lbPrev" title="上一张 (←)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="lightbox-nav lb-next" id="lbNext" title="下一张 (→)"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <div class="lightbox-footer" id="lightboxCounter"></div>
+  </div>
+
+  <!-- 连接中心弹窗（二维码 + 多设备列表管理） -->
+  <div class="modal" id="qrModal" hidden>
+    <div class="modal-backdrop" data-close-modal="qrModal"></div>
+    <div class="modal-card conn-center-card" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+      <button class="icon-btn modal-close" data-close-modal="qrModal" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <h3 id="qrModalTitle">连接设备</h3>
+      <p class="modal-sub multi-device-desc">
+        <strong>支持多台设备同时连接（不限数量）</strong>：3 台、4 台甚至更多手机/电脑可同时连同一台电脑，消息与文件实时同步给所有在线设备。
+      </p>
+
+      <div class="conn-modal-grid">
+        <div class="conn-modal-qr">
+          <img id="qrModalImg" alt="连接二维码大图" />
+        </div>
+        <div class="conn-modal-url-info">
+          <div class="conn-modal-label">手机 / 其他电脑扫码或输入地址连接</div>
+          <div class="qr-url-row">
+            <code id="qrModalUrl"></code>
+            <button class="btn btn-sm btn-soft" id="copyQrUrlBtn">复制</button>
+          </div>
+          <div class="conn-modal-tip">要求设备处于<strong>同一个 Wi-Fi / 局域网</strong>。新设备扫同一个二维码即可直接加入，<strong>不限两台</strong>——多少台都能同时在线，不会互相挤掉。</div>
+        </div>
+      </div>
+
+      <div class="nearby-hosts-box" id="nearbyHostsBox">
+        <div class="conn-modal-devices-head row-between" style="margin-bottom:6px;">
+          <span>附近可连接的电脑主机</span>
+          <button type="button" class="link-btn" id="rescanHostsBtn">重新搜索</button>
+        </div>
+        <div class="nearby-hosts-list" id="nearbyHostsList">
+          <div class="field-hint" style="margin:0;">正在自动搜索局域网主机…</div>
+        </div>
+      </div>
+
+      <div class="conn-modal-devices-head row-between" style="margin-top:14px;">
+        <span>当前在线设备（<span id="modalDeviceCount">0</span> 台）</span>
+        <span class="conn-modal-hint">点击「改名」可自定义备注</span>
+      </div>
+      <ul class="modal-device-list" id="modalDeviceList"></ul>
+    </div>
+  </div>
+
+  <!-- 通用弹窗（设置 / 帮助 / 确认） -->
+  <div class="modal" id="genericModal" hidden>
+    <div class="modal-backdrop" data-close-modal="genericModal"></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="genericModalTitle">标题</h3>
+        <button class="icon-btn" data-close-modal="genericModal" aria-label="关闭">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-content" id="genericModalBody"></div>
+      <div class="modal-foot" id="genericModalFoot"></div>
+    </div>
+  </div>
+
+  <!-- 全屏拖拽上传遮罩 -->
+  <div class="drop-overlay" id="dropOverlay" hidden>
+    <div class="drop-overlay-inner">
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      </div>
+      <h2>松开鼠标，立即上传到闪传</h2>
+      <p>支持文件、图片、文件夹批量拖入 · 自动同步到所有已连接设备</p>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- 隐藏的原生分享/打印辅助 -->
+  <script src="/js/icons.js?v=6"></script>
+  <script src="/js/api.js?v=6"></script>
+  <script src="/js/preview.js?v=6"></script>
+  <script src="/js/app.js?v=6"></script>
+</body>
+</html>
