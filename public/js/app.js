@@ -1681,7 +1681,7 @@
           <button type="button" class="btn btn-sm btn-soft">连接此主机</button>
         `;
         row.querySelector('button').addEventListener('click', () => {
-          window.location.href = h.url;
+          switchToHost(h.url);
         });
         listEl.appendChild(row);
       }
@@ -1689,6 +1689,41 @@
       listEl.innerHTML = '<div class="field-hint" style="margin:4px 0;">搜索超时，可稍后点击「重新搜索」。</div>';
     }
   }
+
+  // 切换连接到另一台主机：APK 内走原生桥（会更新持久记忆 lastHostUrl 与分享上传目标），浏览器则直接跳转新地址
+  function normalizeManualHostInput(raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    s = s.replace(/^https?:\/\//i, '').split('/')[0];
+    if (!s) return '';
+    if (!s.includes(':')) s += ':8080';
+    return 'http://' + s;
+  }
+
+  function switchToHost(rawUrl) {
+    const target = normalizeManualHostInput(rawUrl);
+    if (!target) {
+      showToast('请先输入电脑地址（如 192.168.1.50 或 192.168.1.50:8080）', 'info');
+      return;
+    }
+    if (typeof NativeBridge !== 'undefined' && NativeBridge.hasAndroid()) {
+      showToast('正在切换到主机 ' + target + ' …', 'info', 3000);
+      window.AndroidNative.connectToHost(target);
+    } else {
+      showToast('正在打开主机 ' + target + ' …', 'info', 2000);
+      window.location.href = target + '/';
+    }
+  }
+
+  $('manualHostConnectBtn').addEventListener('click', () => {
+    switchToHost($('manualHostInput').value);
+  });
+  $('manualHostInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      switchToHost(e.target.value);
+    }
+  });
 
   function openQrModal() {
     const url = state.selectedConnUrl || (state.info && state.info.primaryUrl) || location.origin;

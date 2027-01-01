@@ -1068,3 +1068,7 @@ html[data-theme="dark"] .tip-teal { background: #123836; }
   display: flex; align-items: center; gap: 9px; background: var(--bg-card);
   border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px;
 }
+
+.manual-host-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.manual-host-row .field-input { flex: 1; min-width: 0; padding: 6px 9px; font-size: 12px; }
+.manual-host-row .btn { flex-shrink: 0; }
