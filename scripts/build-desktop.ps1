@@ -51,7 +51,7 @@ try {
     Copy-Item "$root\public" "$stage\app\public" -Recurse -Force
     $pkg = Get-Content "$root\package.json" -Raw | ConvertFrom-Json
     $prodPkg = @{ name = 'linkdesk-server-runtime'; version = $pkg.version; private = $true; main = 'server/index.js'; dependencies = $pkg.dependencies }
-    $prodPkg | ConvertTo-Json -Depth 5 | Set-Content "$stage\app\package.json" -Encoding UTF8
+    [System.IO.File]::WriteAllText("$stage\app\package.json", ($prodPkg | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
 
     Write-Host '[3/5] Installing production dependencies only ...'
     Push-Location "$stage\app"

@@ -11,21 +11,22 @@ if (-not $ToolchainDir) {
     foreach ($c in $candidates) { if (Test-Path $c) { $ToolchainDir = $c; break } }
 }
 
+$gradle = 'gradle.bat'
 if ($ToolchainDir) {
+    if (-not (Test-Path $ToolchainDir)) { throw "ToolchainDir not found: $ToolchainDir. Pass -ToolchainDir pointing to a folder containing jdk/jdk-17.0.2, android-sdk and gradle-8.7." }
     $jdk = Join-Path $ToolchainDir 'jdk\jdk-17.0.2'
     $sdk = Join-Path $ToolchainDir 'android-sdk'
-    $gradle = Join-Path $ToolchainDir 'gradle-8.7\bin\gradle.bat'
+    $gradleBat = Join-Path $ToolchainDir 'gradle-8.7\bin\gradle.bat'
     if (Test-Path $jdk) { $env:JAVA_HOME = $jdk }
     if (Test-Path $sdk) { $env:ANDROID_HOME = $sdk; $env:ANDROID_SDK_ROOT = $sdk }
-} else {
-    $gradle = 'gradle.bat'
+    if (Test-Path $gradleBat) { $gradle = $gradleBat }
+    if (Test-Path (Join-Path $ToolchainDir '.gradle-home')) {
+        $env:GRADLE_USER_HOME = Join-Path $ToolchainDir '.gradle-home'
+    }
 }
 
-if (-not $env:JAVA_HOME) { throw 'JAVA_HOME is not set. Pass -ToolchainDir or install JDK 17.' }
-if (-not $env:ANDROID_HOME) { throw 'ANDROID_HOME is not set. Pass -ToolchainDir or install Android SDK 34.' }
-if (Test-Path (Join-Path $ToolchainDir '.gradle-home')) {
-    $env:GRADLE_USER_HOME = Join-Path $ToolchainDir '.gradle-home'
-}
+if (-not $env:JAVA_HOME -or -not (Test-Path "$env:JAVA_HOME\bin\java.exe")) { throw 'JAVA_HOME is not set. Install JDK 17 or pass -ToolchainDir.' }
+if (-not $env:ANDROID_HOME -or -not (Test-Path "$env:ANDROID_HOME")) { throw 'ANDROID_HOME is not set. Install Android SDK 34 or pass -ToolchainDir.' }
 $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 
 # Write local.properties for Android Gradle Plugin

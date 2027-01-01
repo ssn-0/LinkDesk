@@ -17,6 +17,12 @@
     "websocket"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ssn-0/LinkDesk.git"
+  },
+  "homepage": "https://github.com/ssn-0/LinkDesk",
+  "bugs": "https://github.com/ssn-0/LinkDesk/issues",
   "dependencies": {
     "archiver": "^7.0.1",
     "bonjour-service": "^1.4.4",
